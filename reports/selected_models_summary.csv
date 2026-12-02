@@ -1,0 +1,6 @@
+stock,selected_model,beats_persistence_on_validation,val_MAE_vs_persistence_%,test_MAE,test_MAPE_%,test_directional_accuracy_%,test_MAE_vs_persistence_%
+RELIANCE,LinearRegression_return,False,-0.1,13.38,0.989,52.31,0.24
+TCS,LinearRegression_return,True,0.9,35.025,1.149,46.84,-3.16
+INFY,LinearRegression_return,False,-0.21,18.793,1.296,52.31,-0.56
+HDFCBANK,LinearRegression_return,False,-0.46,8.051,0.948,48.55,-0.12
+ICICIBANK,LinearRegression_return,True,0.2,12.295,0.909,49.74,-0.77

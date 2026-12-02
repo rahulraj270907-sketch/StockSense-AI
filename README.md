@@ -1,0 +1,164 @@
+# StockSense AI: Stock Price Prediction and Analysis Platform
+
+An end-to-end machine learning project for Indian NSE stocks: it downloads data, engineers technical indicators, trains and compares several models against a naive baseline, backtests the selected models, and presents everything in an interactive Streamlit dashboard.
+
+> **Disclaimer:** This is an educational project. Predictions are model outputs, not financial advice. Nothing here implies future profit or guaranteed accuracy.
+
+## Dashboard
+
+| Next-day prediction | Model performance |
+|---|---|
+| ![Prediction](reports/screenshots/dashboard_prediction.png) | ![Performance](reports/screenshots/dashboard_performance.png) |
+
+| Model comparison | Backtest |
+|---|---|
+| ![Comparison](reports/screenshots/dashboard_comparison.png) | ![Backtest](reports/screenshots/dashboard_backtest.png) |
+
+## Features
+
+- Historical data for **RELIANCE, TCS, INFY, HDFCBANK and ICICIBANK** (NSE) from Yahoo Finance via `yfinance`
+- Data cleaning with forward-fill only (no future information)
+- Exploratory data analysis and technical indicator charts
+- 18 engineered features: OHLCV, daily return, moving averages (5/10/20), EMAs (12/26), RSI(14), rolling volatility, lagged closes
+- Models: Linear Regression, Random Forest, XGBoost, each trained two ways (predict price directly, or predict return and convert to price), plus a **persistence baseline** (tomorrow = today)
+- Predicts the **next trading day's closing price** and **UP/DOWN direction**
+- Evaluation with MAE, RMSE, R², MAPE and directional accuracy
+- Model selection on a **validation set**, never on the test set
+- Simple backtest with transaction costs, compared with buy and hold
+- Automated tests, including a data-leakage test
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Yahoo Finance<br/>yfinance] --> B[data/raw]
+    B --> C[Cleaning<br/>data_cleaning.py]
+    C --> D[data/processed<br/>clean CSVs]
+    D --> E[EDA charts<br/>eda.py]
+    D --> F[Feature engineering<br/>features.py]
+    F --> G[Features + targets<br/>chronological split]
+    G --> H[Train models<br/>train_models.py]
+    H --> I[models/*.joblib]
+    H --> J[Test predictions]
+    G --> K[Validation + selection<br/>compare_models.py]
+    K --> L[selected_models.json]
+    J --> M[Error analysis +<br/>backtest]
+    I --> N[Streamlit dashboard<br/>app/app.py]
+    L --> N
+    M --> N
+```
+
+## Workflow and leakage prevention
+
+```mermaid
+flowchart TD
+    A[Full history, oldest to newest] --> B[First 80%: training period]
+    A --> C[Last 20%: TEST set<br/>only used for final reporting]
+    B --> D[Older 80% of training: sub-train]
+    B --> E[Newer 20% of training: VALIDATION set]
+    D --> F[Fit all candidate models]
+    F --> E
+    E --> G[Choose best model per stock]
+    G --> H[Report test results for all models]
+    C --> H
+```
+
+- Time series are **never shuffled**.
+- Every feature on day *t* uses only data from day *t* and earlier. `tests/test_pipeline.py` proves this by checking that features computed on partial history equal those computed on full history.
+- The target is built from `shift(-1)` only, and the last day (whose "tomorrow" is unknown) is dropped from training data.
+
+## Project structure
+
+```
+StockSense-AI/
+├── app/app.py                 # Streamlit dashboard
+├── src/
+│   ├── config.py              # paths, stocks and settings
+│   ├── data_fetch.py          # download from Yahoo Finance
+│   ├── data_cleaning.py       # cleaning and missing values
+│   ├── eda.py                 # exploratory charts
+│   ├── features.py            # indicators, targets, split
+│   ├── prepare_dataset.py     # build model-ready datasets
+│   ├── verify_features.py     # data and leakage checks
+│   ├── evaluation.py          # metrics
+│   ├── train_models.py        # baseline + 3 algorithms x 2 modes
+│   ├── compare_models.py      # validation-based selection
+│   ├── evaluate_results.py    # actual vs predicted, error analysis
+│   ├── backtest.py            # historical backtest
+│   ├── make_results_table.py  # README tables from real outputs
+│   └── run_pipeline.py        # runs everything in order
+├── tests/                     # pytest tests
+├── reports/                   # metrics, charts, screenshots
+├── data/                      # generated locally (not in Git)
+├── models/                    # generated locally (not in Git)
+├── requirements.txt
+└── requirements-lock.txt
+```
+
+## Dataset
+
+- **Source:** Yahoo Finance through the `yfinance` library (daily OHLCV)
+- **Stocks:** RELIANCE.NS, TCS.NS, INFY.NS, HDFCBANK.NS, ICICIBANK.NS
+- **Period:** 2015-01-01 to <<DATA END DATE from reports/cleaning_report.csv>>
+- **Downloaded on:** <<DATE YOU RAN THE FINAL PIPELINE>>
+- **Split:** first 80% of days for training, last 20% for testing (<<TEST START DATE>> to <<TEST END DATE>>, from `reports/dataset_report.csv`)
+
+## Results
+
+All numbers below are generated by `src/make_results_table.py` from the saved report files.
+
+<<PASTE THE CONTENTS OF reports/results_tables.md HERE>>
+
+### What the results show
+
+<<WRITE 3-5 HONEST SENTENCES BASED ON YOUR OWN TABLES. For example, say whether the selected models beat the persistence baseline on MAE, how directional accuracy compares with 50% and with the always-UP reference, and which models did best or worst. If a model did NOT beat the baseline, say so plainly. That is a valid result.>>
+
+Notes on reading the metrics:
+
+- **R² is very high for every price model**, even the baseline, because tomorrow's price is close to today's. Models are therefore judged against persistence, not by R² alone.
+- **Directional accuracy** is compared with 50% and with the always-UP reference.
+- Tree models cannot predict prices outside the range seen in training, which is why the return-based versions were also trained.
+
+## Backtest limitations
+
+The backtest is a simple long-or-cash simulation on the test period with a 0.1% cost per trade. It is **not** evidence of future profitability:
+
+1. Short test period, so luck can outweigh skill
+2. One train/test split rather than walk-forward testing
+3. Simplified costs (real brokerage, taxes and slippage differ)
+4. Assumes execution at the exact close of the signal day
+5. Long-only, one stock at a time, no risk management
+6. Survivorship bias (large, successful companies)
+7. Past performance does not predict future results
+
+## How to run
+
+```powershell
+git clone https://github.com/<your-username>/StockSense-AI.git
+cd StockSense-AI
+py -3.11 -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+python src\run_pipeline.py      # downloads data, trains, evaluates, backtests
+python -m pytest -q             # run the tests
+streamlit run app\app.py        # launch the dashboard
+```
+
+Results may differ slightly from the tables above if you download newer data.
+
+## Tech stack
+
+Python 3.11.9, Pandas, NumPy, Matplotlib, Scikit-learn, XGBoost, yfinance, Streamlit, Joblib, Pytest, Git.
+
+## Limitations and future work
+
+- Models are trained once on historical data and are not retrained automatically
+- Walk-forward validation across multiple periods
+- Probability-based direction classifier instead of deriving direction from the price forecast
+- FastAPI prediction endpoint, Docker and deployment
+- More features (market index, sector data, news sentiment)
+
+## Author
+
+<<Your name>> | B.Tech ECE | <<LinkedIn URL>> | <<GitHub URL>>

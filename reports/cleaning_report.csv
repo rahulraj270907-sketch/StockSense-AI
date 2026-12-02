@@ -1,0 +1,6 @@
+,rows_raw,duplicate_dates,non_positive_prices,rows_all_prices_missing,missing_values_before_fill,missing_values_after_fill,high_below_low,zero_volume_days,moves_over_20_percent,rows_clean,start_date,end_date
+RELIANCE,2942,0,0,0,0,0,0,2,0,2942,2015-01-01,2026-12-02
+TCS,2942,0,0,0,0,0,0,2,0,2942,2015-01-01,2026-12-02
+INFY,2942,0,0,0,0,0,0,2,0,2942,2015-01-01,2026-12-02
+HDFCBANK,2942,0,0,0,0,0,0,2,0,2942,2015-01-01,2026-12-02
+ICICIBANK,2942,0,0,0,0,0,0,2,0,2942,2015-01-01,2026-12-02

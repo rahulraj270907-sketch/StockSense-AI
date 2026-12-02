@@ -1,0 +1,6 @@
+stock,model,test_days,MAE,bias_mean_error,MAE_on_big_move_days,MAE_on_normal_days,share_predicted_UP_%,share_actually_UP_%,UP_days_caught_%,DOWN_days_caught_%,return_correlation
+RELIANCE,LinearRegression_return,585,13.38,-0.72,40.241,10.367,77.1,49.9,79.5,25.3,0.086
+TCS,LinearRegression_return,585,35.025,-6.906,109.41,26.681,75.9,44.6,75.5,23.8,0.002
+INFY,LinearRegression_return,585,18.793,-1.564,56.924,14.516,61.2,47.7,64.2,41.5,-0.042
+HDFCBANK,LinearRegression_return,585,8.051,0.211,23.345,6.336,36.4,48.2,34.4,61.7,0.01
+ICICIBANK,LinearRegression_return,585,12.295,-0.478,37.912,9.421,90.1,50.4,89.5,9.3,-0.018

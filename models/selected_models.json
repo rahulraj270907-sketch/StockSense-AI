@@ -1,0 +1,7 @@
+{
+  "RELIANCE": "LinearRegression_return",
+  "TCS": "LinearRegression_return",
+  "INFY": "LinearRegression_return",
+  "HDFCBANK": "LinearRegression_return",
+  "ICICIBANK": "LinearRegression_return"
+}
